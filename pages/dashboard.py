@@ -99,14 +99,27 @@ def show_dashboard_ejercicio(supabase, ejercicio_id):
         unidades = unidades_response.data if unidades_response.data else []
         
         total_amortizacion_inmueble = 0
+        total_imputacion_renta = 0
+        
         for unidad in unidades:
-            valor_amortizable = unidad.get('valor_amortizable', 0) or 0
+            # Amortización inmueble: 3% sobre valor construcción, prorrateado
+            valor_construccion = unidad.get('valor_catastral_construccion', 0) or 0
             amort = calculate_amortization_inmueble(
-                valor_amortizable,
+                valor_construccion,
                 ejercicio['dias_propiedad'],
                 ejercicio['dias_alquilados']
             )
             total_amortizacion_inmueble += amort
+            
+            # Imputación de renta por días no alquilados
+            imputacion = calculate_imputacion_renta(
+                unidad.get('valor_catastral', 0) or 0,
+                unidad.get('valor_catastral_revisado', False),
+                ejercicio['dias_propiedad'],
+                ejercicio['dias_alquilados'],
+                propiedad.get('num_titulares', 1)
+            )
+            total_imputacion_renta += imputacion
         
         muebles_response = supabase.table('amortizacion_muebles').select('*').eq('propiedad_id', propiedad['id']).execute()
         total_amortizacion_muebles = 0
@@ -120,13 +133,9 @@ def show_dashboard_ejercicio(supabase, ejercicio_id):
                 )
                 total_amortizacion_muebles += amort_mueble
         
-        base_imponible = calculate_base_imponible(
-            total_ingresos,
-            total_amortizacion_inmueble,
-            total_amortizacion_muebles,
-            total_gastos_directos,
-            total_gastos_fijos
-        )
+        # Base imponible = ingresos + imputación - gastos - amortizaciones
+        base_imponible = (total_ingresos + total_imputacion_renta - total_amortizacion_inmueble - 
+                         total_amortizacion_muebles - total_gastos_directos - total_gastos_fijos)
         
         cuota = calculate_cuota(base_imponible, ejercicio.get('tipo_impositivo', 0.19))
         
@@ -161,15 +170,17 @@ def show_dashboard_ejercicio(supabase, ejercicio_id):
         data = {
             'Concepto': [
                 'Ingresos por Alquiler',
-                '(-) Amortización Inmueble',
-                '(-) Amortización Muebles',
+                '(+) Imputación Renta (días no alquilados)',
+                '(-) Amortización Inmueble (3%)',
+                '(-) Amortización Muebles (10%)',
                 '(-) Gastos Directos',
                 '(-) Gastos Fijos Deducibles',
                 'BASE IMPONIBLE',
-                f'CUOTA ({format_percentage(ejercicio.get("tipo_impositivo", 0.19) * 100)})'
+                f'CUOTA (19%)'
             ],
             'Importe': [
                 total_ingresos,
+                total_imputacion_renta,
                 -total_amortizacion_inmueble,
                 -total_amortizacion_muebles,
                 -total_gastos_directos,

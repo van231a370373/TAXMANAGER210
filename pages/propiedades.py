@@ -24,26 +24,25 @@ def show():
 def show_propiedades_list(supabase):
     st.markdown("### Propiedades Registradas")
     
+    # Usar filtro global de cliente
+    cliente_id_filtro = st.session_state.get('selected_cliente_id')
+    
     try:
-        response = supabase.table('propiedades').select('*, clientes(nombre, nif)').order('created_at', desc=True).execute()
+        query = supabase.table('propiedades').select('*, clientes(nombre, nif)')
+        
+        if cliente_id_filtro:
+            query = query.eq('cliente_id', cliente_id_filtro)
+        
+        response = query.order('created_at', desc=True).execute()
         
         if not response.data:
-            st.info("No hay propiedades registradas. Añade tu primera propiedad en la pestaña 'Nueva Propiedad'.")
+            if cliente_id_filtro:
+                st.info("Este cliente no tiene propiedades registradas.")
+            else:
+                st.info("No hay propiedades registradas. Añade tu primera propiedad en la pestaña 'Nueva Propiedad'.")
             return
         
-        clientes_response = supabase.table('clientes').select('id, nombre').execute()
-        clientes_dict = {c['id']: c['nombre'] for c in clientes_response.data} if clientes_response.data else {}
-        
-        cliente_filter = st.selectbox(
-            "Filtrar por cliente",
-            ["Todos"] + list(clientes_dict.values())
-        )
-        
         df = pd.DataFrame(response.data)
-        
-        if cliente_filter != "Todos":
-            cliente_id = [k for k, v in clientes_dict.items() if v == cliente_filter][0]
-            df = df[df['cliente_id'] == cliente_id]
         
         for _, prop in df.iterrows():
             cliente_nombre = prop['clientes']['nombre'] if prop.get('clientes') else 'N/A'
@@ -57,7 +56,7 @@ def show_propiedades_list(supabase):
             with st.expander(f"🏠 {prop['direccion']} - {cliente_nombre} ({tipo_display})"):
                 st.markdown(f"**Cliente:** {cliente_nombre}")
                 st.markdown(f"**Dirección:** {prop['direccion']}")
-                st.markdown(f"**Fecha de compra:** {pd.to_datetime(prop['fecha_compra']).strftime('%d/%m/%Y')}")
+                st.markdown(f"**Fecha de compra:** {pd.to_datetime(prop['fecha_compra']).strftime('%d/%m/%y')}")
                 st.markdown(f"**Precio de compra:** {format_currency(prop['precio_compra'])}")
                 st.markdown(f"**Titulares:** {prop.get('num_titulares', 1)}")
                 

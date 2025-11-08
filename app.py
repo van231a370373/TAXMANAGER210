@@ -94,6 +94,31 @@ SUPABASE_KEY=tu-clave-anon
     st.sidebar.markdown("**Gestión Fiscal de Alquileres Turísticos**")
     st.sidebar.markdown("---")
     
+    # SELECTOR DE CLIENTE GLOBAL
+    try:
+        clientes_response = st.session_state.supabase.table('clientes').select('id, nombre, nif').order('nombre').execute()
+        if clientes_response.data:
+            st.sidebar.markdown("### 👤 Cliente Activo")
+            cliente_options = {f"{c['nombre']} ({c['nif']})": c['id'] for c in clientes_response.data}
+            cliente_options_list = ["-- Todos los clientes --"] + list(cliente_options.keys())
+            
+            selected_option = st.sidebar.selectbox(
+                "Selecciona un cliente",
+                cliente_options_list,
+                key="cliente_global"
+            )
+            
+            if selected_option != "-- Todos los clientes --":
+                st.session_state['selected_cliente_id'] = cliente_options[selected_option]
+                st.session_state['selected_cliente_nombre'] = selected_option
+            else:
+                st.session_state['selected_cliente_id'] = None
+                st.session_state['selected_cliente_nombre'] = None
+            
+            st.sidebar.markdown("---")
+    except:
+        st.session_state['selected_cliente_id'] = None
+    
     menu_options = {
         "🏠 Inicio": "home",
         "👥 Clientes": "clientes",
