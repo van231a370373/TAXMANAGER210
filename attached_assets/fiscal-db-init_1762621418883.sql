@@ -28,7 +28,50 @@ ALTER TABLE clientes ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Clientes solo para propietario" ON clientes
   USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
 
----
+-- 3. TABLA: PROPIEDADES
+-- =====================================================
+-- Agrupador de unidades catastrales (puede ser 1 o 2)
+CREATE TABLE IF NOT EXISTS propiedades (
+  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  cliente_id UUID NOT NULL REFERENCES clientes(id) ON DELETE CASCADE,
+  
+  direccion TEXT NOT NULL,
+  
+  -- Datos de adquisición generales
+  fecha_compra DATE NOT NULL,
+  precio_compra NUMERIC(12,2) NOT NULL, -- Suma si hay prorrateo
+  num_titulares INTEGER NOT NULL DEFAULT 1,
+  
+  -- Costes de adquisición (si aplica a toda la propiedad)
+  coste_notario NUMERIC(10,2) DEFAULT 0,
+  coste_registro NUMERIC(10,2) DEFAULT 0,
+  coste_ajd_itp NUMERIC(10,2),
+  coste_gestoria NUMERIC(10,2) DEFAULT 0,
+  coste_intermediarios NUMERIC(10,2) DEFAULT 0,
+  coste_tasacion NUMERIC(10,2) DEFAULT 0,
+  
+  -- Hipoteca
+  tiene_hipoteca BOOLEAN DEFAULT false,
+  importe_hipoteca NUMERIC(12,2),
+  comision_apertura NUMERIC(10,2),
+  comision_cheque NUMERIC(10,2),
+  coste_seguros_hipoteca NUMERIC(10,2),
+  
+  -- Control
+  activa BOOLEAN DEFAULT true,
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX idx_propiedades_cliente ON propiedades(cliente_id);
+
+ALTER TABLE propiedades ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Propiedades solo propietario" ON propiedades
+  USING (
+    cliente_id IN (
+      SELECT id FROM clientes WHERE user_id = auth.uid()
+    )
+  );
 
 -- 2. TABLA: UNIDADES_CATASTRALES
 -- =====================================================
@@ -96,55 +139,6 @@ CREATE POLICY "Unidades catastrales solo propietario" ON unidades_catastrales
       )
     )
   );
-
----
-
--- 3. TABLA: PROPIEDADES
--- =====================================================
--- Agrupador de unidades catastrales (puede ser 1 o 2)
-CREATE TABLE IF NOT EXISTS propiedades (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
-  cliente_id UUID NOT NULL REFERENCES clientes(id) ON DELETE CASCADE,
-  
-  direccion TEXT NOT NULL,
-  
-  -- Datos de adquisición generales
-  fecha_compra DATE NOT NULL,
-  precio_compra NUMERIC(12,2) NOT NULL, -- Suma si hay prorrateo
-  num_titulares INTEGER NOT NULL DEFAULT 1,
-  
-  -- Costes de adquisición (si aplica a toda la propiedad)
-  coste_notario NUMERIC(10,2) DEFAULT 0,
-  coste_registro NUMERIC(10,2) DEFAULT 0,
-  coste_ajd_itp NUMERIC(10,2),
-  coste_gestoria NUMERIC(10,2) DEFAULT 0,
-  coste_intermediarios NUMERIC(10,2) DEFAULT 0,
-  coste_tasacion NUMERIC(10,2) DEFAULT 0,
-  
-  -- Hipoteca
-  tiene_hipoteca BOOLEAN DEFAULT false,
-  importe_hipoteca NUMERIC(12,2),
-  comision_apertura NUMERIC(10,2),
-  comision_cheque NUMERIC(10,2),
-  coste_seguros_hipoteca NUMERIC(10,2),
-  
-  -- Control
-  activa BOOLEAN DEFAULT true,
-  created_at TIMESTAMP DEFAULT NOW(),
-  updated_at TIMESTAMP DEFAULT NOW()
-);
-
-CREATE INDEX idx_propiedades_cliente ON propiedades(cliente_id);
-
-ALTER TABLE propiedades ENABLE ROW LEVEL SECURITY;
-CREATE POLICY "Propiedades solo propietario" ON propiedades
-  USING (
-    cliente_id IN (
-      SELECT id FROM clientes WHERE user_id = auth.uid()
-    )
-  );
-
----
 
 -- 4. TABLA: AMORTIZACIONES
 -- =====================================================
