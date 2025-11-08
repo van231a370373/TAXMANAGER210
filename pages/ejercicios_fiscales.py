@@ -25,13 +25,31 @@ def show():
 def show_ejercicios_list(supabase):
     st.markdown("### Ejercicios Fiscales Registrados")
     
+    # Aplicar filtro de cliente global
+    cliente_id_filtro = st.session_state.get('selected_cliente_id')
+    
     try:
-        response = supabase.table('ejercicios_fiscales').select(
+        query = supabase.table('ejercicios_fiscales').select(
             '*, propiedades(direccion, cliente_id, clientes(nombre))'
-        ).order('ejercicio', desc=True).execute()
+        )
+        
+        # Filtrar por cliente si está seleccionado
+        if cliente_id_filtro:
+            props_cliente = supabase.table('propiedades').select('id').eq('cliente_id', cliente_id_filtro).execute()
+            if props_cliente.data:
+                prop_ids = [p['id'] for p in props_cliente.data]
+                query = query.in_('propiedad_id', prop_ids)
+            else:
+                st.info("Este cliente no tiene ejercicios fiscales registrados.")
+                return
+        
+        response = query.order('ejercicio', desc=True).execute()
         
         if not response.data:
-            st.info("No hay ejercicios fiscales registrados. Añade tu primer ejercicio en la pestaña 'Nuevo Ejercicio'.")
+            if cliente_id_filtro:
+                st.info("Este cliente no tiene ejercicios fiscales registrados.")
+            else:
+                st.info("No hay ejercicios fiscales registrados. Añade tu primer ejercicio en la pestaña 'Nuevo Ejercicio'.")
             return
         
         ejercicios_response = supabase.table('ejercicios_fiscales').select('ejercicio').execute()

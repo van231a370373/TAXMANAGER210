@@ -32,10 +32,31 @@ def show_gastos_directos(supabase):
     tab_list, tab_new = st.tabs(["📋 Listado", "➕ Nuevo Gasto Directo"])
     
     with tab_list:
+        # Aplicar filtro de cliente global
+        cliente_id_filtro = st.session_state.get('selected_cliente_id')
+        
         try:
-            response = supabase.table('gastos_directos').select(
-                '*, propiedades(direccion), ejercicios_fiscales(ejercicio)'
-            ).order('fecha', desc=True).limit(100).execute()
+            query = supabase.table('gastos_directos').select(
+                '*, propiedades(direccion, cliente_id), ejercicios_fiscales(ejercicio)'
+            )
+            
+            # Filtrar por cliente si está seleccionado
+            if cliente_id_filtro:
+                props_cliente = supabase.table('propiedades').select('id').eq('cliente_id', cliente_id_filtro).execute()
+                if props_cliente.data:
+                    prop_ids = [p['id'] for p in props_cliente.data]
+                    ejercicios_cliente = supabase.table('ejercicios_fiscales').select('id').in_('propiedad_id', prop_ids).execute()
+                    if ejercicios_cliente.data:
+                        ejercicio_ids = [e['id'] for e in ejercicios_cliente.data]
+                        query = query.in_('ejercicio_fiscal_id', ejercicio_ids)
+                    else:
+                        st.info("Este cliente no tiene gastos directos registrados.")
+                        return
+                else:
+                    st.info("Este cliente no tiene gastos directos registrados.")
+                    return
+            
+            response = query.order('fecha', desc=True).limit(100).execute()
             
             if response.data:
                 df = pd.DataFrame(response.data)
@@ -157,10 +178,31 @@ def show_gastos_fijos(supabase):
     tab_list, tab_new = st.tabs(["📋 Listado", "➕ Nuevo Gasto Fijo"])
     
     with tab_list:
+        # Aplicar filtro de cliente global
+        cliente_id_filtro = st.session_state.get('selected_cliente_id')
+        
         try:
-            response = supabase.table('gastos_fijos').select(
-                '*, propiedades(direccion), ejercicios_fiscales(ejercicio)'
-            ).order('fecha', desc=True).limit(100).execute()
+            query = supabase.table('gastos_fijos').select(
+                '*, propiedades(direccion, cliente_id), ejercicios_fiscales(ejercicio)'
+            )
+            
+            # Filtrar por cliente si está seleccionado
+            if cliente_id_filtro:
+                props_cliente = supabase.table('propiedades').select('id').eq('cliente_id', cliente_id_filtro).execute()
+                if props_cliente.data:
+                    prop_ids = [p['id'] for p in props_cliente.data]
+                    ejercicios_cliente = supabase.table('ejercicios_fiscales').select('id').in_('propiedad_id', prop_ids).execute()
+                    if ejercicios_cliente.data:
+                        ejercicio_ids = [e['id'] for e in ejercicios_cliente.data]
+                        query = query.in_('ejercicio_fiscal_id', ejercicio_ids)
+                    else:
+                        st.info("Este cliente no tiene gastos fijos registrados.")
+                        return
+                else:
+                    st.info("Este cliente no tiene gastos fijos registrados.")
+                    return
+            
+            response = query.order('fecha', desc=True).limit(100).execute()
             
             if response.data:
                 df = pd.DataFrame(response.data)

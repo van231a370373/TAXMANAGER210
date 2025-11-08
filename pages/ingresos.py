@@ -29,13 +29,38 @@ def show():
 def show_ingresos_list(supabase):
     st.markdown("### Ingresos Registrados")
     
+    # Aplicar filtro de cliente global
+    cliente_id_filtro = st.session_state.get('selected_cliente_id')
+    
     try:
-        response = supabase.table('ingresos').select(
-            '*, propiedades(direccion), ejercicios_fiscales(ejercicio)'
-        ).order('fecha', desc=True).limit(100).execute()
+        query = supabase.table('ingresos').select(
+            '*, propiedades(direccion, cliente_id), ejercicios_fiscales(ejercicio)'
+        )
+        
+        # Filtrar por cliente si está seleccionado
+        if cliente_id_filtro:
+            # Obtener ejercicios del cliente
+            props_cliente = supabase.table('propiedades').select('id').eq('cliente_id', cliente_id_filtro).execute()
+            if props_cliente.data:
+                prop_ids = [p['id'] for p in props_cliente.data]
+                ejercicios_cliente = supabase.table('ejercicios_fiscales').select('id').in_('propiedad_id', prop_ids).execute()
+                if ejercicios_cliente.data:
+                    ejercicio_ids = [e['id'] for e in ejercicios_cliente.data]
+                    query = query.in_('ejercicio_fiscal_id', ejercicio_ids)
+                else:
+                    st.info("Este cliente no tiene ingresos registrados.")
+                    return
+            else:
+                st.info("Este cliente no tiene ingresos registrados.")
+                return
+        
+        response = query.order('fecha', desc=True).limit(100).execute()
         
         if not response.data:
-            st.info("No hay ingresos registrados. Añade tu primer ingreso en la pestaña 'Nuevo Ingreso'.")
+            if cliente_id_filtro:
+                st.info("Este cliente no tiene ingresos registrados.")
+            else:
+                st.info("No hay ingresos registrados. Añade tu primer ingreso en la pestaña 'Nuevo Ingreso'.")
             return
         
         ejercicios_response = supabase.table('ejercicios_fiscales').select('id, ejercicio, propiedades(direccion)').execute()

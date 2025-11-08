@@ -12,27 +12,30 @@ from reportlab.lib.enums import TA_CENTER, TA_RIGHT
 from datetime import datetime
 from utils.formatters import format_currency, format_percentage
 
-def export_ejercicio_to_excel(ejercicio_data, ingresos, gastos_directos, gastos_fijos, muebles=None):
+def export_ejercicio_to_excel(ejercicio_data, ingresos, gastos_directos, gastos_fijos, totales=None, muebles=None):
     """
     Export fiscal exercise data to Excel file
+    
+    Args:
+        totales: dict with keys: total_ingresos, total_gastos_directos, total_gastos_fijos, 
+                 total_amortizacion, total_imputacion, base_imponible, cuota
     
     Returns: BytesIO buffer with Excel file
     """
     output = BytesIO()
     
+    if totales is None:
+        totales = {}
+    
     with pd.ExcelWriter(output, engine='openpyxl') as writer:
-        df_resumen = pd.DataFrame([{
-            'Concepto': 'Resumen Fiscal',
-            'Valor': f"Ejercicio {ejercicio_data.get('ejercicio', 'N/A')}"
-        }])
-        
         df_resumen = pd.DataFrame([
-            {'Concepto': 'Ingresos Totales', 'Importe': ejercicio_data.get('ingresos', 0)},
-            {'Concepto': 'Gastos Directos', 'Importe': ejercicio_data.get('gastos_directos', 0)},
-            {'Concepto': 'Gastos Fijos', 'Importe': ejercicio_data.get('gastos_fijos', 0)},
-            {'Concepto': 'Amortización Total', 'Importe': ejercicio_data.get('amortizacion_total', 0)},
-            {'Concepto': 'Base Imponible', 'Importe': ejercicio_data.get('base_imponible', 0)},
-            {'Concepto': 'Cuota', 'Importe': ejercicio_data.get('cuota', 0)},
+            {'Concepto': 'Ingresos por Alquiler', 'Importe': totales.get('total_ingresos', 0)},
+            {'Concepto': 'Imputación Renta', 'Importe': totales.get('total_imputacion', 0)},
+            {'Concepto': 'Gastos Directos', 'Importe': totales.get('total_gastos_directos', 0)},
+            {'Concepto': 'Gastos Fijos', 'Importe': totales.get('total_gastos_fijos', 0)},
+            {'Concepto': 'Amortización Total', 'Importe': totales.get('total_amortizacion', 0)},
+            {'Concepto': 'Base Imponible', 'Importe': totales.get('base_imponible', 0)},
+            {'Concepto': 'Cuota (19%)', 'Importe': totales.get('cuota', 0)},
         ])
         df_resumen.to_excel(writer, sheet_name='Resumen', index=False)
         
@@ -60,12 +63,18 @@ def export_ejercicio_to_excel(ejercicio_data, ingresos, gastos_directos, gastos_
     output.seek(0)
     return output
 
-def export_ejercicio_to_pdf(ejercicio_data, propiedad_data, cliente_data):
+def export_ejercicio_to_pdf(ejercicio_data, propiedad_data, cliente_data, totales=None):
     """
     Export fiscal exercise summary to PDF
     
+    Args:
+        totales: dict with keys: total_ingresos, total_gastos_directos, total_gastos_fijos, 
+                 total_amortizacion, total_imputacion, base_imponible, cuota
+    
     Returns: BytesIO buffer with PDF file
     """
+    if totales is None:
+        totales = {}
     buffer = BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=A4)
     
@@ -107,12 +116,13 @@ def export_ejercicio_to_pdf(ejercicio_data, propiedad_data, cliente_data):
     
     resumen_data = [
         ['Concepto', 'Importe'],
-        ['Ingresos Totales', format_currency(ejercicio_data.get('ingresos', 0))],
-        ['(-) Gastos Directos', format_currency(ejercicio_data.get('gastos_directos', 0))],
-        ['(-) Gastos Fijos', format_currency(ejercicio_data.get('gastos_fijos', 0))],
-        ['(-) Amortización Total', format_currency(ejercicio_data.get('amortizacion_total', 0))],
-        ['Base Imponible', format_currency(ejercicio_data.get('base_imponible', 0))],
-        ['Cuota (19%)', format_currency(ejercicio_data.get('cuota', 0))],
+        ['Ingresos por Alquiler', format_currency(totales.get('total_ingresos', 0))],
+        ['(+) Imputación Renta', format_currency(totales.get('total_imputacion', 0))],
+        ['(-) Gastos Directos', format_currency(totales.get('total_gastos_directos', 0))],
+        ['(-) Gastos Fijos', format_currency(totales.get('total_gastos_fijos', 0))],
+        ['(-) Amortización Total', format_currency(totales.get('total_amortizacion', 0))],
+        ['Base Imponible', format_currency(totales.get('base_imponible', 0))],
+        ['Cuota (19%)', format_currency(totales.get('cuota', 0))],
     ]
     
     resumen_table = Table(resumen_data, colWidths=[4*inch, 2*inch])

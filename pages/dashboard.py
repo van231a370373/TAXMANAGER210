@@ -23,13 +23,32 @@ def show():
         st.error("Error de conexión a la base de datos")
         return
     
+    # Aplicar filtro de cliente global
+    cliente_id_filtro = st.session_state.get('selected_cliente_id')
+    
     try:
-        ejercicios_response = supabase.table('ejercicios_fiscales').select(
-            'id, ejercicio, propiedad_id, propiedades(direccion, num_titulares, clientes(nombre))'
-        ).order('ejercicio', desc=True).execute()
+        query = supabase.table('ejercicios_fiscales').select(
+            'id, ejercicio, propiedad_id, propiedades(direccion, num_titulares, cliente_id, clientes(nombre))'
+        )
+        
+        # Filtrar por cliente si está seleccionado
+        if cliente_id_filtro:
+            # Obtener propiedades del cliente
+            props_cliente = supabase.table('propiedades').select('id').eq('cliente_id', cliente_id_filtro).execute()
+            if props_cliente.data:
+                prop_ids = [p['id'] for p in props_cliente.data]
+                query = query.in_('propiedad_id', prop_ids)
+            else:
+                st.info("Este cliente no tiene ejercicios fiscales registrados.")
+                return
+        
+        ejercicios_response = query.order('ejercicio', desc=True).execute()
         
         if not ejercicios_response.data:
-            st.warning("⚠️ No hay ejercicios fiscales registrados.")
+            if cliente_id_filtro:
+                st.info("Este cliente no tiene ejercicios fiscales registrados.")
+            else:
+                st.warning("⚠️ No hay ejercicios fiscales registrados.")
             return
         
         ejercicios_options = {
@@ -304,11 +323,22 @@ def show_dashboard_ejercicio(supabase, ejercicio_id):
             try:
                 from utils.export import export_ejercicio_to_excel
                 
+                totales_export = {
+                    'total_ingresos': total_ingresos,
+                    'total_imputacion': total_imputacion_renta,
+                    'total_gastos_directos': total_gastos_directos,
+                    'total_gastos_fijos': total_gastos_fijos,
+                    'total_amortizacion': total_amortizacion_inmueble + total_amortizacion_muebles,
+                    'base_imponible': base_imponible,
+                    'cuota': cuota
+                }
+                
                 excel_buffer = export_ejercicio_to_excel(
                     ejercicio,
                     ingresos_response.data if ingresos_response.data else [],
                     gastos_directos_response.data if gastos_directos_response.data else [],
-                    gastos_fijos_response.data if gastos_fijos_response.data else []
+                    gastos_fijos_response.data if gastos_fijos_response.data else [],
+                    totales=totales_export
                 )
                 
                 filename = f"ejercicio_{ejercicio['ejercicio']}_{propiedad['direccion'][:20]}.xlsx"
@@ -327,7 +357,17 @@ def show_dashboard_ejercicio(supabase, ejercicio_id):
             try:
                 from utils.export import export_ejercicio_to_pdf
                 
-                pdf_buffer = export_ejercicio_to_pdf(ejercicio, propiedad, cliente)
+                totales_export = {
+                    'total_ingresos': total_ingresos,
+                    'total_imputacion': total_imputacion_renta,
+                    'total_gastos_directos': total_gastos_directos,
+                    'total_gastos_fijos': total_gastos_fijos,
+                    'total_amortizacion': total_amortizacion_inmueble + total_amortizacion_muebles,
+                    'base_imponible': base_imponible,
+                    'cuota': cuota
+                }
+                
+                pdf_buffer = export_ejercicio_to_pdf(ejercicio, propiedad, cliente, totales=totales_export)
                 
                 filename_pdf = f"informe_{ejercicio['ejercicio']}_{propiedad['direccion'][:20]}.pdf"
                 

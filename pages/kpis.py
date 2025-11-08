@@ -16,15 +16,32 @@ def show():
         st.error("Error de conexión a la base de datos")
         return
     
+    # Aplicar filtro de cliente global
+    cliente_id_filtro = st.session_state.get('selected_cliente_id')
+    
     try:
-        ejercicios_response = supabase.table('ejercicios_fiscales').select(
+        query = supabase.table('ejercicios_fiscales').select(
             'id, ejercicio, propiedad_id, dias_propiedad, dias_alquilados, ' +
-            'ingresos, gastos_directos, gastos_fijos, amortizacion_total, cuota, ' +
-            'propiedades(direccion, precio_compra, clientes(nombre))'
-        ).order('ejercicio', desc=True).execute()
+            'propiedades(direccion, precio_compra, cliente_id, clientes(nombre))'
+        )
+        
+        # Filtrar por cliente si está seleccionado
+        if cliente_id_filtro:
+            props_cliente = supabase.table('propiedades').select('id').eq('cliente_id', cliente_id_filtro).execute()
+            if props_cliente.data:
+                prop_ids = [p['id'] for p in props_cliente.data]
+                query = query.in_('propiedad_id', prop_ids)
+            else:
+                st.info("Este cliente no tiene ejercicios fiscales para analizar KPIs.")
+                return
+        
+        ejercicios_response = query.order('ejercicio', desc=True).execute()
         
         if not ejercicios_response.data:
-            st.warning("⚠️ No hay ejercicios fiscales registrados.")
+            if cliente_id_filtro:
+                st.info("Este cliente no tiene ejercicios fiscales para analizar KPIs.")
+            else:
+                st.warning("⚠️ No hay ejercicios fiscales registrados.")
             return
         
         tab1, tab2, tab3 = st.tabs(["📊 KPIs por Ejercicio", "📈 Comparativa Anual", "🏆 Ranking de Propiedades"])

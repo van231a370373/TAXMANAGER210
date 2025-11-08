@@ -113,14 +113,15 @@ def calculate_base_imponible(
     amortizacion_inmueble: float,
     amortizacion_muebles: float,
     gastos_directos: float,
-    gastos_fijos_deducibles: float
+    gastos_fijos_deducibles: float,
+    imputacion_renta: float = 0.0
 ) -> float:
     """
     Calculate taxable base
     
-    Formula: Ingresos - Amortizaciones - Gastos
+    Formula: Ingresos + Imputación Renta - Amortizaciones - Gastos
     """
-    base = ingresos - amortizacion_inmueble - amortizacion_muebles - gastos_directos - gastos_fijos_deducibles
+    base = ingresos + imputacion_renta - amortizacion_inmueble - amortizacion_muebles - gastos_directos - gastos_fijos_deducibles
     
     return round(base, 2)
 
