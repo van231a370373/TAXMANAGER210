@@ -20,8 +20,8 @@ CREATE TABLE IF NOT EXISTS clientes (
 );
 
 -- Índices
-CREATE INDEX idx_clientes_nif ON clientes(nif);
-CREATE INDEX idx_clientes_user_id ON clientes(user_id);
+CREATE INDEX IF NOT EXISTS idx_clientes_nif ON clientes(nif);
+CREATE INDEX IF NOT EXISTS idx_clientes_user_id ON clientes(user_id);
 
 -- RLS (Row Level Security)
 ALTER TABLE clientes ENABLE ROW LEVEL SECURITY;
@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS propiedades (
   updated_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE INDEX idx_propiedades_cliente ON propiedades(cliente_id);
+CREATE INDEX IF NOT EXISTS idx_propiedades_cliente ON propiedades(cliente_id);
 
 ALTER TABLE propiedades ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Propiedades solo propietario" ON propiedades
@@ -127,8 +127,8 @@ CREATE TABLE IF NOT EXISTS unidades_catastrales (
   updated_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE INDEX idx_unidades_propiedad ON unidades_catastrales(propiedad_id);
-CREATE INDEX idx_unidades_ref_catastral ON unidades_catastrales(ref_catastral);
+CREATE INDEX IF NOT EXISTS idx_unidades_propiedad ON unidades_catastrales(propiedad_id);
+CREATE INDEX IF NOT EXISTS idx_unidades_ref_catastral ON unidades_catastrales(ref_catastral);
 
 ALTER TABLE unidades_catastrales ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Unidades catastrales solo propietario" ON unidades_catastrales
@@ -167,8 +167,8 @@ CREATE TABLE IF NOT EXISTS amortizaciones (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE INDEX idx_amortizaciones_unidad ON amortizaciones(unidad_catastral_id);
-CREATE INDEX idx_amortizaciones_ejercicio ON amortizaciones(ejercicio);
+CREATE INDEX IF NOT EXISTS idx_amortizaciones_unidad ON amortizaciones(unidad_catastral_id);
+CREATE INDEX IF NOT EXISTS idx_amortizaciones_ejercicio ON amortizaciones(ejercicio);
 
 ---
 
@@ -205,8 +205,8 @@ CREATE TABLE IF NOT EXISTS ejercicios_fiscales (
   updated_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE INDEX idx_ejercicios_propiedad ON ejercicios_fiscales(propiedad_id);
-CREATE INDEX idx_ejercicios_ejercicio ON ejercicios_fiscales(ejercicio);
+CREATE INDEX IF NOT EXISTS idx_ejercicios_propiedad ON ejercicios_fiscales(propiedad_id);
+CREATE INDEX IF NOT EXISTS idx_ejercicios_ejercicio ON ejercicios_fiscales(ejercicio);
 
 ---
 
@@ -232,9 +232,9 @@ CREATE TABLE IF NOT EXISTS ingresos (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE INDEX idx_ingresos_propiedad ON ingresos(propiedad_id);
-CREATE INDEX idx_ingresos_ejercicio ON ingresos(ejercicio_fiscal_id);
-CREATE INDEX idx_ingresos_fecha ON ingresos(fecha);
+CREATE INDEX IF NOT EXISTS idx_ingresos_propiedad ON ingresos(propiedad_id);
+CREATE INDEX IF NOT EXISTS idx_ingresos_ejercicio ON ingresos(ejercicio_fiscal_id);
+CREATE INDEX IF NOT EXISTS idx_ingresos_fecha ON ingresos(fecha);
 
 ---
 
@@ -260,9 +260,9 @@ CREATE TABLE IF NOT EXISTS gastos_directos (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE INDEX idx_gastos_directos_propiedad ON gastos_directos(propiedad_id);
-CREATE INDEX idx_gastos_directos_clasificacion ON gastos_directos(clasificacion);
-CREATE INDEX idx_gastos_directos_fecha ON gastos_directos(fecha);
+CREATE INDEX IF NOT EXISTS idx_gastos_directos_propiedad ON gastos_directos(propiedad_id);
+CREATE INDEX IF NOT EXISTS idx_gastos_directos_clasificacion ON gastos_directos(clasificacion);
+CREATE INDEX IF NOT EXISTS idx_gastos_directos_fecha ON gastos_directos(fecha);
 
 ---
 
@@ -289,8 +289,8 @@ CREATE TABLE IF NOT EXISTS gastos_fijos (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE INDEX idx_gastos_fijos_propiedad ON gastos_fijos(propiedad_id);
-CREATE INDEX idx_gastos_fijos_tipo ON gastos_fijos(tipo);
+CREATE INDEX IF NOT EXISTS idx_gastos_fijos_propiedad ON gastos_fijos(propiedad_id);
+CREATE INDEX IF NOT EXISTS idx_gastos_fijos_tipo ON gastos_fijos(tipo);
 
 ---
 
@@ -321,7 +321,7 @@ CREATE TABLE IF NOT EXISTS amortizacion_muebles (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE INDEX idx_amortizacion_muebles_propiedad ON amortizacion_muebles(propiedad_id);
+CREATE INDEX IF NOT EXISTS idx_amortizacion_muebles_propiedad ON amortizacion_muebles(propiedad_id);
 
 ---
 
@@ -405,7 +405,7 @@ CREATE TABLE IF NOT EXISTS ejercicios_kpis (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE INDEX idx_ejercicios_kpis_propiedad ON ejercicios_kpis(propiedad_id);
+CREATE INDEX IF NOT EXISTS idx_ejercicios_kpis_propiedad ON ejercicios_kpis(propiedad_id);
 
 ---
 
@@ -426,8 +426,8 @@ CREATE TABLE IF NOT EXISTS documentos (
   created_at TIMESTAMP DEFAULT NOW()
 );
 
-CREATE INDEX idx_documentos_cliente ON documentos(cliente_id);
-CREATE INDEX idx_documentos_propiedad ON documentos(propiedad_id);
+CREATE INDEX IF NOT EXISTS idx_documentos_cliente ON documentos(cliente_id);
+CREATE INDEX IF NOT EXISTS idx_documentos_propiedad ON documentos(propiedad_id);
 
 ---
 
