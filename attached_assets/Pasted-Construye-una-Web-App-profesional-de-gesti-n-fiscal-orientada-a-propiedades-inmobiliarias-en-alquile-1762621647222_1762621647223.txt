@@ -1,0 +1,69 @@
+Construye una Web App profesional de gestión fiscal orientada a propiedades inmobiliarias en alquiler turístico, para asesores fiscales que trabajan con clientes internacionales. La solución debe ser “production-ready”, 100% integrable con Supabase y desplegable fácilmente, y debe maximizar la robustez, performance y usabilidad.
+La documentación base la tienes en el PDF PRD-FiscalManager.pdf (estructura base de datos y lógica de negocio completa).
+
+REQUISITOS CLAVE
+Stack mínimo:
+
+Next.js 14+ (React), TypeScript, Tailwind CSS, shadcn/ui
+
+PostgreSQL gestionado en Supabase (usa SQL propio, migraciones incluidas)
+
+Conectar a Supabase usando @supabase/supabase-js
+
+Recharts y/o Tremor para gráficos interactivos y exportables
+
+Zod para validaciones
+
+Deploy automático (Vercel, Netlify, o preview de Replit si aplica)
+
+Funcionalidades basadas en el PRD:
+
+Gestión clientes (NIF único, RGPD)
+
+Gestión de propiedades y unidades catastrales (soportar vivienda, garaje o ambos, referencias catastrales separadas, etc.)
+
+Ejercicios fiscales por propiedad y año, con lógica de amortización separada para cada referencia catastral si corresponde
+
+Importación masiva de datos desde Excel y copypaste, mapeo inteligente de columnas, validación previa
+
+Registro y panel de ingresos, gastos directos y fijos, amortización de muebles, gestión documental avanzada
+
+Cálculos automáticos: prorrateo, amortización, imputación de renta (chequeando “valor catastral revisado” según legalidad vigente), base imponible, cuota, presión fiscal, etc.
+
+Totales, resúmenes y gráficos exportables (PDF, Excel, PNG)
+
+Panel de KPIs sectoriales: ADR, REVPAR, Tasa ocupación, ROI, cash on cash, presión fiscal, desglose de gastos por categoría, ranking de propiedades/evolución anual…
+
+Visuales y UX muy intuitivos: cards, panel por propiedad, filtrado, colores sectoriales, separación clara de vivienda y garaje, “detalle fiscal” por línea
+
+Soportar multiusuario y acceso seguro (Supabase Auth)
+
+Documentación y mantenimiento limpio (tipos generados, helpers separados, lógica testable)
+
+Instrucciones especiales para el programador Replit:
+
+El código debe ser modular, comentado, extensible.
+
+Usa los nombres de tablas/campos y reglas del SQL y el PRD.
+
+Priorizo robustez y elegancia en UI (dashboard, formularios inteligentes, importador masivo y panel de KPIs).
+
+Toda lógica fiscal y KPIs debe ser replicable a futuro para distintos ejercicios y propiedades.
+
+El código debe funcionar tanto local (preview Replit) como en producción (Supabase/Vercel).
+
+Entregables:
+
+Código fuente Next.js completo (con supabase.js configurado, validaciones Zod y cálculos helpers TS listos para test)
+
+Script SQL para recrear toda la base de datos (de preferencia ejecutado una vez en Supabase y testeado)
+
+Un README explicando cómo instalar, importar tablas y lanzar el proyecto local o en la nube
+
+Demo GIF/video opcional de la navegación
+
+Resumen funcional:
+
+El software debe facilitar al asesor fiscal importar y visualizar cientos de registros, prorratear correctamente vivienda/garaje según referencias reales, calcular automáticamente los importes fiscales clave, ofrecer dashboards y KPIs exportables, y soportar reporting fiscal avanzado para no residentes en España.
+
+Referencia: Usa [PRD-FiscalManager.pdf] como documentación de funcionalidad y lógica.
