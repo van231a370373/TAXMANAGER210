@@ -352,13 +352,13 @@ CREATE TABLE IF NOT EXISTS ejercicios_kpis (
   
   -- Revenue metrics
   ingresos_totales NUMERIC(12,2) NOT NULL,
-  precio_noche ADR NUMERIC(10,2) GENERATED ALWAYS AS (
+  adr NUMERIC(10,2) GENERATED ALWAYS AS (
     CASE WHEN noches_vendidas > 0 
     THEN ingresos_totales / noches_vendidas 
     ELSE 0 END
   ) STORED,
   
-  REVPAR NUMERIC(10,2) GENERATED ALWAYS AS (
+  revpar NUMERIC(10,2) GENERATED ALWAYS AS (
     CASE WHEN noches_totales > 0 
     THEN ingresos_totales / noches_totales 
     ELSE 0 END
