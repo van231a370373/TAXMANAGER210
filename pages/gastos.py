@@ -54,7 +54,7 @@ def show_gastos_directos(supabase):
                     ejercicio_obj = gasto.get('ejercicios_fiscales', {})
                     ejercicio = ejercicio_obj.get('ejercicio', 'N/A') if ejercicio_obj else 'N/A'
                     
-                    with st.expander(f"💸 {gasto['concepto']} - {format_currency(gasto['importe'])} - {pd.to_datetime(gasto['fecha']).strftime('%d/%m/%Y')}"):
+                    with st.expander(f"💸 {gasto['concepto']} - {format_currency(gasto['importe'])} - {pd.to_datetime(gasto['fecha']).strftime('%d/%m/%y')}"):
                         col1, col2 = st.columns(2)
                         
                         with col1:
@@ -64,7 +64,7 @@ def show_gastos_directos(supabase):
                             st.markdown(f"**Clasificación:** {gasto.get('clasificacion', 'N/A')}")
                         
                         with col2:
-                            st.markdown(f"**Fecha:** {pd.to_datetime(gasto['fecha']).strftime('%d/%m/%Y')}")
+                            st.markdown(f"**Fecha:** {pd.to_datetime(gasto['fecha']).strftime('%d/%m/%y')}")
                             st.markdown(f"**Importe:** {format_currency(gasto['importe'])}")
                             st.markdown(f"**Nº Factura:** {gasto.get('numero_factura', 'N/A')}")
                         
@@ -180,7 +180,7 @@ def show_gastos_fijos(supabase):
                     ejercicio_obj = gasto.get('ejercicios_fiscales', {})
                     ejercicio = ejercicio_obj.get('ejercicio', 'N/A') if ejercicio_obj else 'N/A'
                     
-                    with st.expander(f"🔧 {gasto['tipo']} - {format_currency(gasto['importe_total'])} - {pd.to_datetime(gasto['fecha']).strftime('%d/%m/%Y')}"):
+                    with st.expander(f"🔧 {gasto['tipo']} - {format_currency(gasto['importe_total'])} - {pd.to_datetime(gasto['fecha']).strftime('%d/%m/%y')}"):
                         col1, col2 = st.columns(2)
                         
                         with col1:
@@ -189,7 +189,7 @@ def show_gastos_fijos(supabase):
                             st.markdown(f"**Tipo:** {gasto['tipo']}")
                         
                         with col2:
-                            st.markdown(f"**Fecha:** {pd.to_datetime(gasto['fecha']).strftime('%d/%m/%Y')}")
+                            st.markdown(f"**Fecha:** {pd.to_datetime(gasto['fecha']).strftime('%d/%m/%y')}")
                             st.markdown(f"**Importe Total:** {format_currency(gasto['importe_total'])}")
                             st.markdown(f"**Importe Deducible:** {format_currency(gasto.get('importe_deducible', 0))}")
                         
@@ -306,7 +306,7 @@ def show_amortizacion_muebles(supabase):
                         
                         with col1:
                             st.markdown(f"**Propiedad:** {direccion}")
-                            st.markdown(f"**Fecha compra:** {pd.to_datetime(mueble['fecha_compra']).strftime('%d/%m/%Y')}")
+                            st.markdown(f"**Fecha compra:** {pd.to_datetime(mueble['fecha_compra']).strftime('%d/%m/%y')}")
                             st.markdown(f"**Importe:** {format_currency(mueble['importe'])}")
                         
                         with col2:

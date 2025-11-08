@@ -54,7 +54,7 @@ def show_clientes_list(supabase):
                 with col3:
                     residente_ue = "✅ Sí" if cliente.get('residente_ue', False) else "❌ No"
                     st.markdown(f"**Residente UE:** {residente_ue}")
-                    fecha_alta = pd.to_datetime(cliente['fecha_alta']).strftime('%d/%m/%Y') if cliente.get('fecha_alta') else 'N/A'
+                    fecha_alta = pd.to_datetime(cliente['fecha_alta']).strftime('%d/%m/%y') if cliente.get('fecha_alta') else 'N/A'
                     st.markdown(f"**Fecha Alta:** {fecha_alta}")
                 
                 col_edit, col_delete, col_props = st.columns([1, 1, 2])

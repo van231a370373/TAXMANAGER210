@@ -64,7 +64,7 @@ def show_ingresos_list(supabase):
                 ejercicio_obj = ingreso.get('ejercicios_fiscales', {})
                 ejercicio = ejercicio_obj.get('ejercicio', 'N/A') if ejercicio_obj else 'N/A'
                 
-                with st.expander(f"💰 {ingreso['inquilino'] or 'Sin nombre'} - {format_currency(ingreso['importe'])} - {pd.to_datetime(ingreso['check_in']).strftime('%d/%m/%Y')}"):
+                with st.expander(f"💰 {ingreso['inquilino'] or 'Sin nombre'} - {format_currency(ingreso['importe'])} - {pd.to_datetime(ingreso['check_in']).strftime('%d/%m/%y')}"):
                     col1, col2, col3 = st.columns(3)
                     
                     with col1:
@@ -73,8 +73,8 @@ def show_ingresos_list(supabase):
                         st.markdown(f"**Inquilino:** {ingreso.get('inquilino', 'N/A')}")
                     
                     with col2:
-                        st.markdown(f"**Check-in:** {pd.to_datetime(ingreso['check_in']).strftime('%d/%m/%Y')}")
-                        st.markdown(f"**Check-out:** {pd.to_datetime(ingreso['check_out']).strftime('%d/%m/%Y')}")
+                        st.markdown(f"**Check-in:** {pd.to_datetime(ingreso['check_in']).strftime('%d/%m/%y')}")
+                        st.markdown(f"**Check-out:** {pd.to_datetime(ingreso['check_out']).strftime('%d/%m/%y')}")
                         st.markdown(f"**Noches:** {ingreso['noches']}")
                     
                     with col3:
