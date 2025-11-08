@@ -53,13 +53,62 @@ def show_kpis_individual(supabase, ejercicios_data):
     ejercicio = ejercicios_options[selected]
     
     try:
+        # Calcular totales desde las tablas relacionadas
         ingresos_response = supabase.table('ingresos').select('*').eq('ejercicio_fiscal_id', ejercicio['id']).execute()
+        ingresos_totales = sum([i['importe'] for i in ingresos_response.data]) if ingresos_response.data else 0
         
-        ingresos_totales = ejercicio.get('ingresos', 0) or 0
-        gastos_directos = ejercicio.get('gastos_directos', 0) or 0
-        gastos_fijos = ejercicio.get('gastos_fijos', 0) or 0
-        amortizacion_total = ejercicio.get('amortizacion_total', 0) or 0
-        cuota_impuestos = ejercicio.get('cuota', 0) or 0
+        gastos_directos_response = supabase.table('gastos_directos').select('*').eq('ejercicio_fiscal_id', ejercicio['id']).execute()
+        gastos_directos = sum([g['importe'] for g in gastos_directos_response.data]) if gastos_directos_response.data else 0
+        
+        gastos_fijos_response = supabase.table('gastos_fijos').select('*').eq('ejercicio_fiscal_id', ejercicio['id']).execute()
+        gastos_fijos = sum([g.get('importe_deducible', 0) or 0 for g in gastos_fijos_response.data]) if gastos_fijos_response.data else 0
+        
+        # Calcular amortizaciones
+        from utils.calculations import calculate_amortization_inmueble, calculate_amortization_muebles, calculate_imputacion_renta
+        
+        unidades_response = supabase.table('unidades_catastrales').select('*').eq('propiedad_id', ejercicio['propiedad_id']).execute()
+        amortizacion_inmueble = 0
+        imputacion_renta = 0
+        
+        propiedad_response = supabase.table('propiedades').select('*').eq('id', ejercicio['propiedad_id']).execute()
+        num_titulares = 1
+        if propiedad_response.data:
+            num_titulares = propiedad_response.data[0].get('num_titulares', 1)
+        
+        for unidad in unidades_response.data if unidades_response.data else []:
+            valor_construccion = unidad.get('valor_catastral_construccion', 0) or 0
+            amort = calculate_amortization_inmueble(
+                valor_construccion,
+                ejercicio['dias_propiedad'],
+                ejercicio['dias_alquilados']
+            )
+            amortizacion_inmueble += amort
+            
+            imput = calculate_imputacion_renta(
+                unidad.get('valor_catastral', 0) or 0,
+                unidad.get('valor_catastral_revisado', False),
+                ejercicio['dias_propiedad'],
+                ejercicio['dias_alquilados'],
+                num_titulares
+            )
+            imputacion_renta += imput
+        
+        muebles_response = supabase.table('amortizacion_muebles').select('*').eq('propiedad_id', ejercicio['propiedad_id']).execute()
+        amortizacion_muebles = 0
+        for mueble in muebles_response.data if muebles_response.data else []:
+            amort = calculate_amortization_muebles(
+                mueble['importe'],
+                ejercicio['dias_propiedad'],
+                ejercicio['dias_alquilados'],
+                mueble.get('porcentaje_anual', 0.10)
+            )
+            amortizacion_muebles += amort
+        
+        amortizacion_total = amortizacion_inmueble + amortizacion_muebles
+        
+        # Base imponible y cuota
+        base_imponible = ingresos_totales + imputacion_renta - amortizacion_inmueble - amortizacion_muebles - gastos_directos - gastos_fijos
+        cuota_impuestos = base_imponible * 0.19
         
         gastos_totales = gastos_directos + gastos_fijos + amortizacion_total
         
